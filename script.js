@@ -2,7 +2,7 @@
 const SUPABASE_URL = "https://phtmtidkbyyfqqykapb.supabase.co";
 
 // Paste your Supabase Publishable key below
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+const SUPABASE_KEY = "sb_publishable_5wqKxLWd3dVYA39xSYxLdg_z5f17_bC";
 
 const supabase = "sb_publishable_5wqKxLWd3dVYA39xSYxLdg_z5f17_bC";
   SUPABASE_URL,
