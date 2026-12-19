@@ -25,7 +25,7 @@ document.getElementById("signupBtn").addEventListener("click", async () => {
   if (error) {
     alert(error.message);
     return;
-  }
+  
 
   alert("Welcome to 23! Check your email to confirm your account.");
 });
