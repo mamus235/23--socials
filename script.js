@@ -1,16 +1,55 @@
 
-const buttons = document.querySelectorAll(".like-btn");
+const SUPABASE_URL = "https://phtmtidkbyyfqqykapb.supabase.co";
 
-buttons.forEach(button => {
-  button.addEventListener("click", () => {
-    button.classList.toggle("liked");
+// Paste your Supabase Publishable key below
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-    if (button.classList.contains("liked")) {
-      button.textContent = "❤️ Liked";
-    } else {
-      button.textContent = "♡ Like";
-    }
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Sign up
+document.getElementById("signupBtn").addEventListener("click", async () => {
+  const email = prompt("Enter your email:");
+  if (!email) return;
+
+  const password = prompt("Create a password (at least 6 characters):");
+  if (!password) return;
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password
   });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Welcome to 23! Check your email to confirm your account.");
 });
 
-console.log("Welcome to 23 Social!");
+// Login
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = prompt("Enter your email:");
+  if (!email) return;
+
+  const password = prompt("Enter your password:");
+  if (!password) return;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Welcome back to 23 Social!");
+});
+
+console.log("23 Social connected to Supabase!");
+
