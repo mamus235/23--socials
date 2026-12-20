@@ -1,86 +1,238 @@
+ 
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#079447">
+
   <title>23 — Your world. Your people. Your story.</title>
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+
   <header class="topbar">
     <a class="logo" href="#" aria-label="23 home">23<span>.</span></a>
-    <div class="search"><span>⌕</span><input id="searchInput" placeholder="Search 23..." aria-label="Search posts"></div>
-    <div class="top-actions"><button class="btn light" id="loginBtn">Log in</button><button class="btn green" id="signupBtn">Join 23</button></div>
+
+    <div class="search">
+      <span>⌕</span>
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Search 23..."
+        aria-label="Search posts"
+      >
+    </div>
+
+    <div class="top-actions">
+      <button class="btn light" id="loginBtn" type="button">
+        Log in
+      </button>
+
+      <button class="btn green" id="signupBtn" type="button">
+        Join 23
+      </button>
+    </div>
   </header>
 
   <div class="layout">
+
     <aside class="sidebar">
       <nav>
-        <button class="nav-item active" data-view="home">⌂ <span>Home</span></button>
-        <button class="nav-item" data-view="explore">⌕ <span>Explore</span></button>
-        <button class="nav-item" data-view="shorts">▶ <span>Shorts</span></button>
-        <button class="nav-item" data-view="live">◉ <span>Live</span></button>
-        <button class="nav-item" data-view="shop">▣ <span>Shop</span></button>
-        <button class="nav-item" data-view="messages">✉ <span>Messages</span></button>
-        <button class="nav-item" data-view="profile">♙ <span>Profile</span></button>
+        <button class="nav-item active" data-view="home" type="button">
+          ⌂ <span>Home</span>
+        </button>
+
+        <button class="nav-item" data-view="explore" type="button">
+          ⌕ <span>Explore</span>
+        </button>
+
+        <button class="nav-item" data-view="shorts" type="button">
+          ▶ <span>Shorts</span>
+        </button>
+
+        <button class="nav-item" data-view="live" type="button">
+          ◉ <span>Live</span>
+        </button>
+
+        <button class="nav-item" data-view="shop" type="button">
+          ▣ <span>Shop</span>
+        </button>
+
+        <button class="nav-item" data-view="messages" type="button">
+          ✉ <span>Messages</span>
+        </button>
+
+        <button class="nav-item" data-view="profile" type="button">
+          ♙ <span>Profile</span>
+        </button>
       </nav>
-      <div class="creator-card"><div class="crown">♛</div><strong>Be a creator</strong><p>Share your story. Grow your people.</p><button class="btn green" id="creatorBtn">Get started</button></div>
-      <small class="sidebar-note">A demo social experience<br>© 2026 23 Social</small>
+
+      <div class="creator-card">
+        <div class="crown">♛</div>
+        <strong>Be a creator</strong>
+        <p>Share your story. Grow your people.</p>
+        <button class="btn green" id="creatorBtn" type="button">
+          Get started
+        </button>
+      </div>
+
+      <small class="sidebar-note">
+        A demo social experience<br>
+        © 2026 23 Social
+      </small>
     </aside>
 
-<section id="profileView" class="profile-view" hidden>
-  <div class="profile-cover">
-    <div class="profile-avatar" id="profileAvatar">23</div>
-  </div>
-
-  <div class="profile-details">
-    <div class="profile-heading">
-      <div>
-        <h1 id="profileName">Your Name</h1>
-        <p id="profileUsername">@yourusername</p>
-      </div>
-      <button class="btn green" id="editProfileBtn">Edit Profile</button>
-    </div>
-
-    <p class="profile-bio" id="profileBio">
-      Welcome to 23 Socials!
-    </p>
-
-    <div class="profile-stats">
-      <div><strong id="postCount">0</strong><span>Posts</span></div>
-      <div><strong id="followerCount">0</strong><span>Followers</span></div>
-      <div><strong id="followingCount">0</strong><span>Following</span></div>
-    </div>
-
-    <div class="profile-tabs">
-      <button class="active">Posts</button>
-      <button>About</button>
-    </div>
-
-    <div class="profile-empty">
-      <div class="empty-icon">✦</div>
-      <h3>Your story starts here</h3>
-      <p>Your posts will appear on your profile.</p>
-    </div>
-  </div>
-</section>
-
     <main>
+
       <section class="welcome">
-        <div class="welcome-copy"><div class="eyebrow">WELCOME TO YOUR NEW SOCIAL SPACE</div><h1>Your world.<br>Your people.<br><em>Your story.</em></h1><p>Connect, share, discover and create on 23 — a fresh social space built around you.</p><button class="btn green big" id="welcomeJoin">Join 23 free <span>→</span></button></div>
-        <div class="welcome-art"><div class="orb"></div><div class="art-card"><div class="art-logo">23</div><div class="art-caption">GOOD VIBES ONLY<br><b>#23Community</b></div><div class="art-reactions">♡ 12.8k　☻ 842</div></div><div class="bubble bubble-one">✦</div><div class="bubble bubble-two">23</div></div>
+        <div class="welcome-copy">
+          <div class="eyebrow">WELCOME TO YOUR NEW SOCIAL SPACE</div>
+
+          <h1>
+            Your world.<br>
+            Your people.<br>
+            <em>Your story.</em>
+          </h1>
+
+          <p>
+            Connect, share, discover and create on 23 —
+            a fresh social space built around you.
+          </p>
+
+          <button class="btn green big" id="welcomeJoin" type="button">
+            Join 23 free <span>→</span>
+          </button>
+        </div>
+
+        <div class="welcome-art">
+          <div class="orb"></div>
+
+          <div class="art-card">
+            <div class="art-logo">23</div>
+            <div class="art-caption">
+              GOOD VIBES ONLY<br>
+              <b>#23Community</b>
+            </div>
+            <div class="art-reactions">♡ 12.8k　☻ 842</div>
+          </div>
+
+          <div class="bubble bubble-one">✦</div>
+          <div class="bubble bubble-two">23</div>
+        </div>
       </section>
 
-      <section class="stories-section"><div class="section-head"><h2>Stories <span class="green-text">for you</span></h2><span class="muted">See what's happening</span></div><div class="stories" id="stories"></div></section>
+      <section class="stories-section">
+        <div class="section-head">
+          <h2>Stories <span class="green-text">for you</span></h2>
+          <span class="muted">See what's happening</span>
+        </div>
 
-      <section class="feed-section"><div class="section-head"><h2 id="feedTitle">Your feed</h2><div class="tabs"><button class="tab active" data-filter="for-you">For you</button><button class="tab" data-filter="following">Following</button></div></div><div id="feed"></div></section>
+        <div class="stories" id="stories"></div>
+      </section>
+
+      <section class="feed-section">
+        <div class="section-head">
+          <h2 id="feedTitle">Your feed</h2>
+
+          <div class="tabs">
+            <button class="tab active" data-filter="for-you" type="button">
+              For you
+            </button>
+
+            <button class="tab" data-filter="following" type="button">
+              Following
+            </button>
+          </div>
+        </div>
+
+        <div id="feed"></div>
+      </section>
+
     </main>
-    <aside class="rightbar"><div class="trending panel"><h3>Trending on 23 <span>↗</span></h3><div class="trend"><b>#23GoodVibes</b><small>12.4k posts</small></div><div class="trend"><b>#NaijaCreators</b><small>8,930 posts</small></div><div class="trend"><b>#WeekendMood</b><small>5,204 posts</small></div><button class="text-btn" data-view="explore">Explore trends →</button></div><div class="people panel"><h3>People to follow</h3><div class="person"><div class="avatar green-avatar">A</div><div><b>Amara Creates</b><small>@amaracreates</small></div><button class="follow">Follow</button></div><div class="person"><div class="avatar orange-avatar">T</div><div><b>Tech with Tobi</b><small>@tobitech</small></div><button class="follow">Follow</button></div><div class="person"><div class="avatar purple-avatar">Z</div><div><b>Zee Vibes</b><small>@zeevibes</small></div><button class="follow">Follow</button></div></div><div class="mini-footer">About · Help · Privacy · Terms<br><br>Made for connection <span>♥</span></div></aside>
+
+    <aside class="rightbar">
+
+      <div class="trending panel">
+        <h3>Trending on 23 <span>↗</span></h3>
+
+        <div class="trend">
+          <b>#23GoodVibes</b>
+          <small>12.4k posts</small>
+        </div>
+
+        <div class="trend">
+          <b>#NaijaCreators</b>
+          <small>8,930 posts</small>
+        </div>
+
+        <div class="trend">
+          <b>#WeekendMood</b>
+          <small>5,204 posts</small>
+        </div>
+
+        <button class="text-btn" data-view="explore" type="button">
+          Explore trends →
+        </button>
+      </div>
+
+      <div class="people panel">
+        <h3>People to follow</h3>
+
+        <div class="person">
+          <div class="avatar green-avatar">A</div>
+          <div>
+            <b>Amara Creates</b>
+            <small>@amaracreates</small>
+          </div>
+          <button class="follow" type="button">Follow</button>
+        </div>
+
+        <div class="person">
+          <div class="avatar orange-avatar">T</div>
+          <div>
+            <b>Tech with Tobi</b>
+            <small>@tobitech</small>
+          </div>
+          <button class="follow" type="button">Follow</button>
+        </div>
+
+        <div class="person">
+          <div class="avatar purple-avatar">Z</div>
+          <div>
+            <b>Zee Vibes</b>
+            <small>@zeevibes</small>
+          </div>
+          <button class="follow" type="button">Follow</button>
+        </div>
+      </div>
+
+      <div class="mini-footer">
+        About · Help · Privacy · Terms<br><br>
+        Made for connection <span>♥</span>
+      </div>
+
+    </aside>
+
   </div>
-  <nav class="mobile-nav"><button data-view="home">⌂<small>Home</small></button><button data-view="explore">⌕<small>Explore</small></button><button id="mobilePost" class="post-plus">＋</button><button data-view="messages">✉<small>Chat</small></button><button data-view="profile">♙<small>Profile</small></button></nav>
-  <div class="toast" id="toast" role="status"></div>
+
+  <nav class="mobile-nav">
+    <button data-view="home" type="button">⌂<small>Home</small></button>
+    <button data-view="explore" type="button">⌕<small>Explore</small></button>
+    <button id="mobilePost" class="post-plus" type="button">＋</button>
+    <button data-view="messages" type="button">✉<small>Chat</small></button>
+    <button data-view="profile" type="button">♙<small>Profile</small></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Load Supabase once only -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
+
+  <!-- Load the website interactions -->
+  <script src="script.js"></script>
+
 </body>
 </html>
