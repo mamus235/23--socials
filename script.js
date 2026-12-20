@@ -5,7 +5,7 @@
    ========================================= */
 
 // 1. SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://phtmtidkbyyfqqvykapb.supabase.co";";
+const SUPABASE_URL = "https://phtmtidkbyyfqqvykapb.supabase.co ";";
 
 const SUPABASE_KEY = "sb_publishable_5wqKxLWd3dVYA39xSYxLdg_z5f17_bC";
 
