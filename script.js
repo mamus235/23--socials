@@ -5,7 +5,7 @@
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-  "use strict";
+  "use strict"; 
 
   // SUPABASE CONFIGURATION
   const SUPABASE_URL =
