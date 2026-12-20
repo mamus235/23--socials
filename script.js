@@ -117,7 +117,56 @@ async function loginUser() {
   }
 
   currentUser = data.user;
-  updateLoginUI();
+  
+function updateLoginUI(user) {
+  if (!loginBtn || !signupBtn) return;
+
+  if (user) {
+    loginBtn.textContent = "Log out";
+    signupBtn.textContent = "My Account";
+
+    loginBtn.onclick = logoutUser;
+    signupBtn.onclick = () => {
+      document.querySelector('[data-view="profile"]')?.click();
+    };
+  } else {
+    loginBtn.textContent = "Log in";
+    signupBtn.textContent = "Join 23";
+
+    loginBtn.onclick = loginUser;
+    signupBtn.onclick = signUpUser;
+  }
+}
+
+// Other signup entry points
+if (creatorBtn) {
+  creatorBtn.onclick = signUpUser;
+}
+
+if (welcomeJoin) {
+  welcomeJoin.onclick = signUpUser;
+}
+
+// Restore existing login session
+async function checkUserSession() {
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (!error) {
+      updateLoginUI(data.session?.user || null);
+    }
+  } catch (error) {
+    console.error("Session check failed:", error);
+  }
+}
+
+checkUserSession();
+
+// Update buttons when login state changes
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateLoginUI(session?.user || null);
+});
+();
 
   showMessage("Welcome back to 23 Social!");
 }
