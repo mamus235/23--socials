@@ -1,241 +1,383 @@
 
-/* ======================================
-   23 SOCIAL — AUTHENTICATION & INTERACTIONS
-   Your world. Your people. Your story.
-====================================== */
+/* =========================================
+   23 SOCIAL - MAIN JAVASCRIPT
+   Frontend + Supabase Authentication
+   ========================================= */
 
-// SUPABASE CONFIGURATION
-const const SUPABASE_URL = "https://phtmtidkbyyfqqvykapb.supabase.co";";
+// 1. SUPABASE CONFIGURATION
+const SUPABASE_URL = "https://phtmtidkbyyfqqvykapb.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_5wqKxLWd3dVYA39xSYxLdg_z5f17_bC";
 
-// CREATE SUPABASE CLIENT
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let supabaseClient = null;
+let currentUser = null;
 
-// ELEMENTS
-const signupBtn = document.getElementById("signupBtn");
-const loginBtn = document.getElementById("loginBtn");
-const creatorBtn = document.getElementById("creatorBtn");
-const welcomeJoin = document.getElementById("welcomeJoin");
-const toast = document.getElementById("toast");
-
-// SHOW MESSAGE
-function showMessage(message) {
-  if (toast) {
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    setTimeout(() => {
-      toast.classList.remove("show");
-    }, 3500);
-  } else {
-    alert(message);
-  }
+// Initialize Supabase
+if (window.supabase && window.supabase.createClient) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+} else {
+  console.error("Supabase library failed to load.");
 }
 
-// SIGN UP
+// 2. HELPER FUNCTIONS
+
+function showMessage(message) {
+  alert(message);
+}
+
+function getInputValue(id) {
+  const input = document.getElementById(id);
+  return input ? input.value.trim() : "";
+}
+
+function setButtonText(id, text) {
+  const button = document.getElementById(id);
+  if (button) button.textContent = text;
+}
+
+// 3. SIGN UP
+
 async function signUpUser() {
-  const email = prompt("Enter your email address:");
-  if (!email) return;
-
-  const password = prompt("Create a password (minimum 6 characters):");
-  if (!password) return;
-
-  if (password.length < 6) {
-    showMessage("Password must be at least 6 characters.");
+  if (!supabaseClient) {
+    showMessage("Supabase is not connected. Check your setup.");
     return;
   }
 
-  try {
-    showMessage("Creating your 23 account...");
+  const name = prompt("Enter your full name:");
+  if (!name || !name.trim()) return;
 
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: email.trim(),
-      password: password,
-      options: {
-        emailRedirectTo: window.location.origin + window.location.pathname
-      }
-    });
+  const username = prompt("Choose a username:");
+  if (!username || !username.trim()) return;
 
-    if (error) {
-      showMessage(error.message);
-      return;
+  const email = prompt("Enter your email address:");
+  if (!email || !email.trim()) return;
+
+  const password = prompt("Create a password (minimum 6 characters):");
+  if (!password || password.length < 6) {
+    showMessage("Password must contain at least 6 characters.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email.trim(),
+    password: password,
+    options: {
+      data: {
+        full_name: name.trim(),
+        username: username.trim()
+      },
+      emailRedirectTo: window.location.origin
     }
+  });
 
-    if (data.session) {
-      showMessage("Welcome to 23 Social! Your account is ready.");
-    } else {
-      showMessage("Account created! Check your email to confirm your account.");
-    }
+  if (error) {
+    console.error(error);
+    showMessage("Sign up failed: " + error.message);
+    return;
+  }
 
-  } catch (error) {
-    console.error("Signup error:", error);
-    showMessage("Signup failed. Check your internet connection.");
+  if (data.session) {
+    currentUser = data.user;
+    updateLoginUI();
+    showMessage("Welcome to 23 Social! Your account is ready.");
+  } else {
+    showMessage(
+      "Account created! Check your email to confirm your account, then log in."
+    );
   }
 }
 
-// LOGIN
+// 4. LOGIN
+
 async function loginUser() {
-  const email = prompt("Enter your registered email:");
-  if (!email) return;
+  if (!supabaseClient) {
+    showMessage("Supabase is not connected. Check your setup.");
+    return;
+  }
+
+  const email = prompt("Enter your email address:");
+  if (!email || !email.trim()) return;
 
   const password = prompt("Enter your password:");
   if (!password) return;
 
-  try {
-    showMessage("Logging you in...");
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
       email: email.trim(),
       password: password
     });
 
-    if (error) {
-      showMessage(error.message);
-      return;
-    }
-
-    showMessage("Welcome back to 23 Social!");
-
-    updateLoginUI(data.user);
-
-  } catch (error) {
-    console.error("Login error:", error);
-    showMessage("Login failed. Check your internet connection.");
-  }
-}
-
-// UPDATE LOGIN BUTTONS
-function updateLoginUI(user) {
-  if (user && loginBtn) {
-    loginBtn.textContent = "Log out";
-    loginBtn.onclick = logoutUser;
-  }
-
-  if (user && signupBtn) {
-    signupBtn.textContent = "My Account";
-    signupBtn.onclick = () => {
-      showMessage("You are signed in to 23 Social!");
-    };
-  }
-}
-
-// LOGOUT
-async function logoutUser() {
-  const { error } = await supabaseClient.auth.signOut();
-
   if (error) {
-    showMessage(error.message);
+    console.error(error);
+    showMessage("Login failed: " + error.message);
     return;
   }
 
-  showMessage("You have logged out.");
+  currentUser = data.user;
+  updateLoginUI();
 
-  if (loginBtn) {
-    loginBtn.textContent = "Log in";
-    loginBtn.onclick = loginUser;
+  showMessage("Welcome back to 23 Social!");
+}
+
+// 5. LOGOUT
+
+async function logoutUser() {
+  if (!supabaseClient) return;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showMessage("Logout failed: " + error.message);
+    return;
   }
 
-  if (signupBtn) {
-    signupBtn.textContent = "Join 23";
-    signupBtn.onclick = signUpUser;
-  }
+  currentUser = null;
+  updateLoginUI();
+
+  showMessage("You have logged out successfully.");
 }
 
-// BUTTON EVENTS
-if (signupBtn) {
-  signupBtn.addEventListener("click", signUpUser);
+// 6. UPDATE LOGIN INTERFACE
+
+function updateLoginUI() {
+  const loginButtons = document.querySelectorAll(".login-btn");
+  const joinButtons = document.querySelectorAll(".join-btn");
+
+  loginButtons.forEach(button => {
+    if (currentUser) {
+      button.textContent = "Logout";
+      button.onclick = logoutUser;
+    } else {
+      button.textContent = "Log in";
+      button.onclick = loginUser;
+    }
+  });
+
+  joinButtons.forEach(button => {
+    if (currentUser) {
+      button.textContent = "My Account";
+      button.onclick = showProfile;
+    } else {
+      button.textContent = "Join 23";
+      button.onclick = signUpUser;
+    }
+  });
 }
 
-if (loginBtn) {
-  loginBtn.addEventListener("click", loginUser);
-}
+// 7. CHECK EXISTING SESSION
 
-if (creatorBtn) {
-  creatorBtn.addEventListener("click", signUpUser);
-}
-
-if (welcomeJoin) {
-  welcomeJoin.addEventListener("click", signUpUser);
-}
-
-// CHECK EXISTING SESSION
 async function checkUserSession() {
+  if (!supabaseClient) return;
+
   const { data, error } = await supabaseClient.auth.getSession();
 
-  if (!error && data.session) {
-    updateLoginUI(data.session.user);
+  if (error) {
+    console.error("Session error:", error.message);
+    return;
   }
+
+  currentUser = data.session
+    ? data.session.user
+    : null;
+
+  updateLoginUI();
 }
 
-checkUserSession();
+// 8. PROFILE
 
-// AUTH STATE CHANGES
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    updateLoginUI(session.user);
+function showProfile() {
+  if (!currentUser) {
+    showMessage("Please log in to view your profile.");
+    return;
   }
-});
 
-// LIKE BUTTONS
-document.addEventListener("click", function (event) {
-  const likeButton = event.target.closest(".like-btn");
+  const name =
+    currentUser.user_metadata.full_name ||
+    currentUser.email;
 
-  if (likeButton) {
-    likeButton.classList.toggle("liked");
+  showMessage(
+    "Welcome to your 23 Social profile, " + name + "!"
+  );
+}
 
-    if (likeButton.classList.contains("liked")) {
-      likeButton.textContent = "♥ Liked";
-    } else {
-      likeButton.textContent = "♡ Like";
-    }
-  }
-});
+// 9. LIKE BUTTONS
 
-// FOLLOW BUTTONS
-document.addEventListener("click", function (event) {
-  const followButton = event.target.closest(".follow");
+function setupLikeButtons() {
+  const buttons = document.querySelectorAll(".like-btn");
 
-  if (followButton) {
-    if (followButton.textContent.trim() === "Follow") {
-      followButton.textContent = "Following";
-      followButton.classList.add("following");
-    } else {
-      followButton.textContent = "Follow";
-      followButton.classList.remove("following");
-    }
-  }
-});
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      button.classList.toggle("liked");
 
-// SEARCH
-const searchInput = document.getElementById("searchInput");
-
-if (searchInput) {
-  searchInput.addEventListener("input", function () {
-    const searchText = this.value.toLowerCase();
-
-    document.querySelectorAll(".post, .person, .trend").forEach(item => {
-      const text = item.textContent.toLowerCase();
-
-      item.style.display = text.includes(searchText)
-        ? ""
-        : "none";
+      if (button.classList.contains("liked")) {
+        button.textContent = "❤️ Liked";
+      } else {
+        button.textContent = "♡ Like";
+      }
     });
   });
 }
 
-// NAVIGATION DEMO
-document.querySelectorAll("[data-view]").forEach(button => {
-  button.addEventListener("click", function () {
-    const view = this.dataset.view;
+// 10. FOLLOW BUTTONS
 
-    showMessage(view.charAt(0).toUpperCase() + view.slice(1) + " section selected.");
+function setupFollowButtons() {
+  const buttons = document.querySelectorAll(".follow-btn");
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.classList.contains("following")) {
+        button.classList.remove("following");
+        button.textContent = "＋ Follow";
+      } else {
+        button.classList.add("following");
+        button.textContent = "✓ Following";
+      }
+    });
   });
+}
+
+// 11. SEARCH
+
+function setupSearch() {
+  const searchInputs = document.querySelectorAll(
+    "#searchInput, .search-input"
+  );
+
+  searchInputs.forEach(input => {
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        performSearch(input.value);
+      }
+    });
+  });
+}
+
+function performSearch(query) {
+  const searchTerm = query.trim().toLowerCase();
+
+  if (!searchTerm) {
+    showMessage("Type something to search for.");
+    return;
+  }
+
+  const posts = document.querySelectorAll(
+    ".post, .feed-card, .content-card"
+  );
+
+  let found = 0;
+
+  posts.forEach(post => {
+    const text = post.textContent.toLowerCase();
+
+    if (text.includes(searchTerm)) {
+      post.style.display = "";
+      found++;
+    } else {
+      post.style.display = "none";
+    }
+  });
+
+  showMessage(
+    found + " matching post(s) found for: " + query
+  );
+}
+
+// 12. NAVIGATION
+
+function setupNavigation() {
+  const links = document.querySelectorAll(
+    ".nav-link, .sidebar a, .mobile-nav a"
+  );
+
+  links.forEach(link => {
+    link.addEventListener("click", event => {
+      const target = link.getAttribute("href");
+
+      if (target && target.startsWith("#")) {
+        const section = document.querySelector(target);
+
+        if (section) {
+          event.preventDefault();
+
+          section.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      }
+
+      links.forEach(item => {
+        item.classList.remove("active");
+      });
+
+      link.classList.add("active");
+    });
+  });
+}
+
+// 13. JOIN / CREATOR BUTTONS
+
+function setupCreatorButtons() {
+  const buttons = document.querySelectorAll(
+    ".creator-btn, #creatorBtn"
+  );
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) {
+        showMessage("Join 23 or log in first to become a creator.");
+        signUpUser();
+        return;
+      }
+
+      showMessage(
+        "Welcome to Creator Mode! Creator tools will be added next."
+      );
+    });
+  });
+}
+
+// 14. WELCOME JOIN BUTTON
+
+function setupWelcomeButtons() {
+  const buttons = document.querySelectorAll(
+    "#welcomeJoin, .welcome-join"
+  );
+
+  buttons.forEach(button => {
+    button.addEventListener("click", signUpUser);
+  });
+}
+
+// 15. INITIALIZE WEBSITE
+
+document.addEventListener("DOMContentLoaded", async () => {
+  setupLikeButtons();
+  setupFollowButtons();
+  setupSearch();
+  setupNavigation();
+  setupCreatorButtons();
+  setupWelcomeButtons();
+
+  await checkUserSession();
+
+  console.log("Welcome to 23 Social!");
 });
 
-// STARTUP MESSAGE
-console.log("23 Social loaded successfully.");
-console.log("Supabase authentication initialized.");
+// 16. AUTH STATE LISTENER
+
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(
+    (event, session) => {
+      currentUser = session ? session.user : null;
+      updateLoginUI();
+
+      console.log("Authentication event:", event);
+    }
+  );
+}
+
 
