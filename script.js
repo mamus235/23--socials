@@ -380,4 +380,138 @@ if (supabaseClient) {
   );
 }
 
+/* 23 SOCIAL PROFILE SCREEN */
+
+const profileView = document.getElementById("profileView");
+const profileName = document.getElementById("profileName");
+const profileUsername = document.getElementById("profileUsername");
+const profileBio = document.getElementById("profileBio");
+const profileAvatar = document.getElementById("profileAvatar");
+const editProfileBtn = document.getElementById("editProfileBtn");
+
+function openProfileView() {
+  document.querySelectorAll("main > section").forEach(section => {
+    if (section.id !== "profileView") {
+      section.hidden = true;
+    }
+  });
+
+  if (profileView) {
+    profileView.hidden = false;
+  }
+
+  loadMyProfile();
+}
+
+function returnHomeView() {
+  document.querySelectorAll("main > section").forEach(section => {
+    section.hidden = section.id === "profileView";
+  });
+}
+
+async function loadMyProfile() {
+  if (!window.supabase || !window.supabase.createClient) {
+    profileName.textContent = "23 Social Member";
+    profileUsername.textContent = "@Godsid235";
+    profileBio.textContent = "Welcome to 23 Socials!";
+    profileAvatar.textContent = "23";
+    return;
+  }
+
+  try {
+    const { data: sessionData } =
+      await supabaseClient.auth.getSession();
+
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      profileName.textContent = "Godsid235";
+      profileUsername.textContent = "@Godsid235";
+      profileBio.textContent =
+        "Welcome to 23 Socials! Sign in later to load your account profile.";
+      profileAvatar.textContent = "23";
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("username, full_name, bio, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    profileName.textContent =
+      data?.full_name || user.email || "23 Social Member";
+
+    profileUsername.textContent =
+      "@" + (data?.username || "member");
+
+    profileBio.textContent =
+      data?.bio || "Welcome to 23 Socials!";
+
+    profileAvatar.textContent =
+      data?.full_name?.charAt(0)?.toUpperCase() || "23";
+
+    if (data?.avatar_url) {
+      profileAvatar.style.backgroundImage =
+        `url("${data.avatar_url}")`;
+      profileAvatar.style.backgroundSize = "cover";
+      profileAvatar.style.backgroundPosition = "center";
+      profileAvatar.textContent = "";
+    }
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+    profileBio.textContent =
+      "Could not load profile. Please try again later.";
+  }
+}
+
+if (editProfileBtn) {
+  editProfileBtn.addEventListener("click", async () => {
+    const { data } = await supabaseClient.auth.getSession();
+
+    if (!data.session) {
+      showMessage("Profile editing will be available after login is fixed.");
+      return;
+    }
+
+    const currentName = profileName.textContent;
+    const currentBio = profileBio.textContent;
+
+    const newName = prompt("Enter your display name:", currentName);
+    if (newName === null) return;
+
+    const newBio = prompt("Write your profile bio:", currentBio);
+    if (newBio === null) return;
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .update({
+        full_name: newName.trim(),
+        bio: newBio.trim()
+      })
+      .eq("id", data.session.user.id);
+
+    if (error) {
+      showMessage("Could not save profile: " + error.message);
+      return;
+    }
+
+    showMessage("Profile updated successfully!");
+    loadMyProfile();
+  });
+}
+
+/* PROFILE NAVIGATION */
+document.querySelectorAll('[data-view="profile"]').forEach(button => {
+  button.addEventListener("click", openProfileView);
+});
+
+document.querySelectorAll('[data-view="home"]').forEach(button => {
+  button.addEventListener("click", returnHomeView);
+});
+
+
 
